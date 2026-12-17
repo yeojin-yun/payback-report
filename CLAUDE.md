@@ -12,6 +12,7 @@
   "과거 기안서 숫자를 재현한다" 테스트는 2026 관세사 기안서(2026.10.02)의 실제 숫자다. 기준이 바뀌지 않았다면 깨지면 안 된다.
 - 보고서 내용은 `buildReport` 한 곳에서 만들고, 미리보기·복사·엑셀이 모두 그 결과를 쓴다.
 - 진행일정은 `src/logic/schedule.js`가 `config.js`의 `SCHEDULE_STEPS`, `HOLIDAYS`로 영업일 계산한다. 공휴일 목록은 매년 갱신이 필요하다.
+- 팝업 요청 PPT는 `src/templates/popup-template.pptx`의 `{{이름표}}`를 `toPptx.js`가 채운다. 이름표 목록은 README에 있다. 양식을 바꾸면 이름표가 한 `<a:t>` 안에 온전히 있는지 확인한다.
 - main 브랜치에 올리면 GitHub Actions가 테스트 → 빌드 → Pages 배포를 한다.
 
 ## 명령

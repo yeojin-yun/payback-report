@@ -3,6 +3,7 @@
  * 양식은 결재용으로 확인한 엑셀 양식(A~D열, 진행일정 표 테두리)과 같습니다.
  */
 import ExcelJS from 'exceljs';
+import { saveBlob } from './download.js';
 
 // 엑셀 라이브러리는 페이지를 열 때 함께 불러옵니다.
 // (버튼을 누를 때 불러오면, 페이지를 열어 둔 사이에 새 버전이 배포됐을 때 파일을 찾지 못해 실패합니다)
@@ -70,10 +71,5 @@ export async function downloadExcel(report, fileName) {
 
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveBlob(blob, fileName);
 }

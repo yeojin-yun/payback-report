@@ -124,3 +124,29 @@ describe('날짜 직접 입력', () => {
     expect(isValidDate('2026-12-1')).toBe(false);
   });
 });
+
+import { fillSlideXml } from '../src/export/toPptx.js';
+import { buildPopupValues, buildProductLines } from '../src/report/buildPopup.js';
+
+describe('환급 팝업 요청 PPT', () => {
+  const xml = '<p:sp><a:p><a:r><a:t>{{과정명}}</a:t></a:r><a:r><a:t> 환급팝업</a:t></a:r></a:p>'
+    + '<a:p><a:pPr/><a:r><a:rPr sz="1200"/><a:t>{{상품목록}}</a:t></a:r></a:p>'
+    + '<a:p><a:r><a:t>{{접수시작일}} ~ {{접수종료일}} / {{환급일}} / {{없는이름표}}</a:t></a:r></a:p></p:sp>';
+
+  it('이름표를 채우고 상품 줄을 상품 수만큼 늘린다', () => {
+    const values = buildPopupValues({
+      course: '관세사', year: '2026', writtenDate: '2026-12-17', department: '콘텐츠기획팀', author: '홍길동',
+      schedule: [{ start: '2026-12-18', end: '2026-12-24' }, {}, {}, { start: '2027-01-08' }],
+    });
+    expect(values.작성일).toBe('2026.12.17.');
+    expect(values.작성자정보).toBe('콘텐츠기획팀 홍길동');
+    expect(values.접수시작일_짧게).toBe('12.18');
+    expect(values.환급일_짧게).toBe('01.08');
+    const lines = buildProductLines(['B 패키지', 'A & B 패키지', 'B 패키지']);
+    const out = fillSlideXml(xml, values, lines);
+    expect(out).toContain('<a:t>관세사</a:t>');
+    expect(out).toContain('<a:t>A &amp; B 패키지 (상품코드)</a:t>');
+    expect(out.match(/<a:rPr sz="1200"\/>/g)).toHaveLength(2); // 서식째 복사
+    expect(out).toContain('2026.12.18 ~ 2026.12.24 / 2027.01.08 / {{없는이름표}}');
+  });
+});

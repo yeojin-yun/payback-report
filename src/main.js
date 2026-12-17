@@ -11,6 +11,8 @@ import { renderNotes, bindSchedule } from './ui/lists.js';
 import { enhanceDateInputs } from './ui/dateInput.js';
 import { copyReport, copySchedule } from './export/toClipboard.js';
 import { downloadExcel } from './export/toExcel.js';
+import { downloadPopupPpt } from './export/toPptx.js';
+import { buildPopupValues, buildProductLines } from './report/buildPopup.js';
 
 let current = null; // 마지막으로 만든 보고서
 
@@ -73,7 +75,7 @@ function render() {
   document.getElementById('preview').innerHTML = ready
     ? reportToHtml(c.report)
     : '<p class="empty">파일 두 개를 올리면 여기에 보고서가 나타납니다.</p>';
-  ['copy-all', 'copy-table', 'download'].forEach((id) => { document.getElementById(id).disabled = !ready; });
+  ['copy-all', 'copy-table', 'download', 'download-ppt'].forEach((id) => { document.getElementById(id).disabled = !ready; });
 }
 
 function onChange() {
@@ -125,6 +127,21 @@ function bindActions() {
     } catch (e) {
       console.error(e);
       toast(`엑셀을 만들지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요. (${e.message})`, { error: true });
+    }
+  });
+  document.getElementById('download-ppt').addEventListener('click', async () => {
+    const date = state.input.writtenDate.replaceAll('-', '');
+    const name = `${date}_${state.input.year}_${state.input.course}_환급팝업_요청.pptx`.replace(/\s+/g, '_');
+    try {
+      await downloadPopupPpt(
+        buildPopupValues(state.input),
+        buildProductLines(state.files.refund?.summary.productNames),
+        name,
+      );
+      toast('팝업 요청 PPT를 내려받았습니다.');
+    } catch (e) {
+      console.error(e);
+      toast(`PPT를 만들지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요. (${e.message})`, { error: true });
     }
   });
   document.getElementById('add-note').addEventListener('click', () => {
