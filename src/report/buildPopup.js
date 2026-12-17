@@ -13,6 +13,7 @@ export function buildPopupValues(input) {
     연도: input.year || '',
     작성일: input.writtenDate ? `${dotDate(input.writtenDate)}.` : '',
     작성자정보: [input.department, input.author].filter(Boolean).join(' '),
+    작성자: input.author || '',
     접수시작일: dotDate(receipt.start),
     접수종료일: dotDate(receipt.end || receipt.start),
     환급일: dotDate(payment.start),

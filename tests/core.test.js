@@ -140,6 +140,7 @@ describe('환급 팝업 요청 PPT', () => {
     });
     expect(values.작성일).toBe('2026.12.17.');
     expect(values.작성자정보).toBe('콘텐츠기획팀 홍길동');
+    expect(values.작성자).toBe('홍길동');
     expect(values.접수시작일_짧게).toBe('12.18');
     expect(values.환급일_짧게).toBe('01.08');
     const lines = buildProductLines(['B 패키지', 'A & B 패키지', 'B 패키지']);
