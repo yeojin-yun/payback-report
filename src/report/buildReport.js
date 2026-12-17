@@ -64,6 +64,6 @@ export function buildReport({ input, totals, result }) {
 export function defaultBasis(input) {
   const pass = Number(input.passRate) || 0;
   const ratio = Number(input.applyRatio) || 0;
-  if (ratio === 100) return `합격률 ${pct(pass)}%로 산정`;
-  return `합격률(${pct(pass)}%)의 ${pct(ratio)}%로 산정`;
+  if (ratio === 100) return `평균 합격률 ${pct(pass)}%로 산정`;
+  return `평균 합격률(${pct(pass)}%)의 ${pct(ratio)}%로 산정`;
 }

@@ -34,7 +34,6 @@ function compute() {
     passRate: input.passRate,
     applyRatio: input.applyRatio,
     bookCost: input.bookCost,
-    targetOverride: input.targetOverride,
   });
   const report = buildReport({ input, totals, result });
 
@@ -61,10 +60,9 @@ function render() {
   });
 
   showAutoPlaceholders({
-    title: `${state.input.year} ${state.input.course} 환급반 환급일 지정 보고서`,
-    request: `${state.input.course} 환급반 상품운영 보고와 환급금 지급일을 아래와 같이 요청드리오니, 검토 후 재가하여 주시기 바랍니다.`,
+    title: `${state.input.year} ${state.input.course || '[과정명]'} 환급반 환급일 지정 보고서`,
+    request: `${state.input.course || '[과정명]'} 환급반 상품운영 보고와 환급금 지급일을 아래와 같이 요청드리오니, 검토 후 재가하여 주시기 바랍니다.`,
     basis: defaultBasis(state.input),
-    target: `자동 ${c.result.targetCalculated}`,
   });
 
   const warnings = checkFiles(c.total, c.refund);

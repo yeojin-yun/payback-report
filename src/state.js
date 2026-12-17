@@ -24,7 +24,6 @@ export const state = {
     passRate: DEFAULTS.passRate,
     applyRatio: DEFAULTS.applyRatio,
     basisText: '',
-    targetOverride: '',
     bookCost: DEFAULTS.bookCost,
     refundMethodText: DEFAULTS.refundMethodText,
     notes: [...DEFAULTS.notes],

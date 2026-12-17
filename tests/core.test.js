@@ -48,10 +48,9 @@ describe('예상 환급액 계산', () => {
     expect(r.refundRatio).toBe(3);
   });
 
-  it('대상자 수를 직접 정할 수 있다', () => {
-    const r = estimate({ totalSales: 100, refundSales: 100, refundCount: 10, passRate: 50, applyRatio: 100, bookCost: 0, targetOverride: 3 });
-    expect(r.targetCalculated).toBe(5);
-    expect(r.targets).toBe(3);
+  it('대상자 수는 소수점을 버린다', () => {
+    const r = estimate({ totalSales: 100, refundSales: 100, refundCount: 210, passRate: 16, applyRatio: 25, bookCost: 0 });
+    expect(r.targets).toBe(8); // 210 × 4% = 8.4
   });
 });
 
@@ -73,7 +72,7 @@ describe('보고서 문구', () => {
     expect(report.title).toBe('2026 관세사 환급반 환급일 지정 보고서');
     expect(report.sections[0].lines[0]).toBe('- 판매 기간 : 24/09/20 ~ 26/01/28');
     expect(report.sections[0].lines[1]).toBe('- 전체 매출 : 226,115,173원 (276건)');
-    expect(report.sections[1].lines[1]).toBe('- 환급 대상자 : 약 8명 (합격률(16%)의 25%로 산정)');
+    expect(report.sections[1].lines[1]).toBe('- 환급 대상자 : 약 8명 (평균 합격률(16%)의 25%로 산정)');
     expect(report.schedule.rows[0][1]).toBe('26/10/14 ~ 26/10/20');
     expect(report.schedule.rows[1][1]).toBe('26/10/30');
   });

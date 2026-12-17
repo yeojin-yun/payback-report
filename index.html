@@ -76,20 +76,22 @@
             <label>판매 종료일<input type="date" data-field="periodEnd" /></label>
           </div>
           <label class="full">제목<input data-field="title" data-auto="title" /></label>
+          <p class="hint">비워 두면 <b>[연도] [과정명] 환급반 환급일 지정 보고서</b>로 들어갑니다. [과정명]에는 위 과정명 칸의 값이 들어가요.</p>
           <label class="full">요청 문구<textarea rows="2" data-field="request" data-auto="request"></textarea></label>
-          <p class="hint">제목과 요청 문구는 비워 두면 자동 문구가 들어갑니다.</p>
+          <p class="hint">비워 두면 <b>[과정명] 환급반 상품운영 보고와 환급금 지급일을 아래와 같이 요청드리오니, 검토 후 재가하여 주시기 바랍니다.</b>로 들어갑니다.</p>
         </div>
 
         <!-- 4. 예상 환급액 -->
         <div class="card">
           <h2><span class="step">4</span>예상 환급액</h2>
           <div class="grid">
-            <label>합격률(%)<input type="number" step="0.1" data-field="passRate" /></label>
+            <label>평균 합격률(%)<input type="number" step="0.1" data-field="passRate" /></label>
             <label>반영 비율(%)<input type="number" step="1" data-field="applyRatio" /></label>
-            <label>1인 교재비(원)<input type="number" step="1" data-field="bookCost" /></label>
-            <label>환급 대상자(명)<input type="number" min="0" data-field="targetOverride" data-auto="target" /></label>
           </div>
-          <p class="hint">환급 대상자 = 환급반 건수 × 합격률 × 반영 비율 (소수점 버림). 합격률을 그대로 쓰면 반영 비율 100.</p>
+          <p class="hint hint-below">환급 대상자 = 환급반 건수 × 평균 합격률 × 반영 비율 (소수점 버림). 합격률을 그대로 쓰면 반영 비율 100.</p>
+          <div class="grid">
+            <label>1인 교재비(원)<input type="number" step="1" data-field="bookCost" /></label>
+          </div>
           <label class="full">산정 근거 문구<input data-field="basisText" data-auto="basis" /></label>
           <label class="full">환급 방식 문구<input data-field="refundMethodText" /></label>
           <div class="list-head">
