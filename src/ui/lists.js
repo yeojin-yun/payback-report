@@ -1,4 +1,5 @@
 import { state } from '../state.js';
+import { enhanceDateInputs } from './dateInput.js';
 import { SCHEDULE_STEPS } from '../config.js';
 import { recalcSchedule, addBusinessDays, announceMemo, checkSchedule } from '../logic/schedule.js';
 
@@ -68,6 +69,7 @@ export function renderSchedule(onChange) {
     });
     box.appendChild(row);
   });
+  enhanceDateInputs(box);
   const warnings = checkSchedule(state.input.schedule, state.input.announceDate);
   document.getElementById('schedule-warnings').innerHTML = warnings.map((w) => `<li>${w}</li>`).join('');
 }

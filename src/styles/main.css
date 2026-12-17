@@ -112,6 +112,20 @@ textarea { resize: vertical; }
   .announce { max-width: none; }
 }
 
+/* 날짜 입력 (yyyy-mm-dd) */
+.date-field { position: relative; display: block; }
+.date-field .date-text { padding-right: 34px; }
+.date-field .date-text.invalid { border-color: var(--error); background: #fdeeee; }
+.date-field .date-btn {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--muted); padding: 4px; line-height: 0;
+}
+.date-field .date-btn:hover { color: var(--accent); }
+.date-field .date-native {
+  position: absolute; left: 0; bottom: 0; width: 1px; height: 1px;
+  opacity: 0; pointer-events: none; border: 0; padding: 0;
+}
+
 /* 버튼 */
 button {
   font: inherit; font-size: 14px; cursor: pointer;

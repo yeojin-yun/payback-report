@@ -8,6 +8,7 @@ import { won } from './report/format.js';
 import { bindFields, fillFields, showAutoPlaceholders } from './ui/fields.js';
 import { bindUploads } from './ui/upload.js';
 import { renderNotes, bindSchedule } from './ui/lists.js';
+import { enhanceDateInputs } from './ui/dateInput.js';
 import { copyReport, copySchedule } from './export/toClipboard.js';
 import { downloadExcel } from './export/toExcel.js';
 
@@ -145,4 +146,5 @@ bindUploads(onFileLoaded);
 renderNotes(onChange);
 bindSchedule(onChange);
 bindActions();
+enhanceDateInputs();
 render();

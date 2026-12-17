@@ -64,7 +64,7 @@ src/
 ├─ report/format.js        숫자·날짜 표시 형식
 ├─ export/toExcel.js       엑셀 다운로드
 ├─ export/toClipboard.js   복사 버튼
-├─ ui/                     파일 올리기, 입력칸, 목록 입력
+├─ ui/                     파일 올리기, 입력칸, 목록 입력, 날짜 칸(yyyy-mm-dd)
 └─ styles/main.css         화면 디자인
 tests/                     자동 테스트 (가짜 데이터만 사용)
 .github/workflows/deploy.yml  main에 올리면 테스트 → 빌드 → 배포

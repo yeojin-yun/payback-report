@@ -1,4 +1,5 @@
 import { state } from '../state.js';
+import { syncDateInputs } from './dateInput.js';
 
 const NUMBER_FIELDS = new Set([
   'passRate', 'applyRatio', 'bookCost',
@@ -21,6 +22,7 @@ export function fillFields() {
     const v = state.input[el.dataset.field];
     el.value = v ?? '';
   });
+  syncDateInputs();
 }
 
 /** 비워 두면 들어갈 자동 문구를 회색 안내 글자로 보여줍니다. */

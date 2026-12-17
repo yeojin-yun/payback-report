@@ -109,3 +109,18 @@ describe('진행일정 자동 계산 (영업일)', () => {
     expect(rows[3].start).toBe('2027-01-12');
   });
 });
+
+import { formatDigits, isValidDate } from '../src/ui/dateInput.js';
+
+describe('날짜 직접 입력', () => {
+  it('숫자만 넣어도 yyyy-mm-dd로 맞춘다', () => {
+    expect(formatDigits('20261218')).toBe('2026-12-18');
+    expect(formatDigits('2026-1')).toBe('2026-1');
+    expect(formatDigits('2026/12/18')).toBe('2026-12-18');
+  });
+  it('없는 날짜는 받지 않는다', () => {
+    expect(isValidDate('2026-12-18')).toBe(true);
+    expect(isValidDate('2026-02-30')).toBe(false);
+    expect(isValidDate('2026-12-1')).toBe(false);
+  });
+});
