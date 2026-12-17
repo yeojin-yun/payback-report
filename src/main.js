@@ -7,7 +7,7 @@ import { reportToHtml } from './report/toHtml.js';
 import { won } from './report/format.js';
 import { bindFields, fillFields, showAutoPlaceholders } from './ui/fields.js';
 import { bindUploads } from './ui/upload.js';
-import { renderNotes, renderSchedule } from './ui/lists.js';
+import { renderNotes, bindSchedule } from './ui/lists.js';
 import { copyReport, copySchedule } from './export/toClipboard.js';
 import { downloadExcel } from './export/toExcel.js';
 
@@ -123,13 +123,8 @@ function bindActions() {
     renderNotes(onChange);
     onChange();
   });
-  document.getElementById('add-schedule').addEventListener('click', () => {
-    state.input.schedule.push({ task: '', start: '', end: '', dept: '', memo: '' });
-    renderSchedule(onChange);
-    onChange();
-  });
   document.getElementById('reset').addEventListener('click', () => {
-    if (!confirm('저장된 담당부서, 작성자, 문구, 일정을 기본값으로 되돌릴까요?')) return;
+    if (!confirm('저장된 담당부서, 작성자, 문구, 일정 담당부서를 기본값으로 되돌릴까요?')) return;
     resetRemembered();
     location.reload();
   });
@@ -140,6 +135,6 @@ fillFields();
 bindFields(onChange);
 bindUploads(onFileLoaded);
 renderNotes(onChange);
-renderSchedule(onChange);
+bindSchedule(onChange);
 bindActions();
 render();

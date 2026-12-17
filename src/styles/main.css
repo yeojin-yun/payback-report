@@ -97,24 +97,19 @@ textarea { resize: vertical; }
 .list-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
 .list-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
 .list-row .mark { color: var(--muted); }
+.announce { max-width: 50%; margin-bottom: 6px; color: var(--text); font-weight: 600; }
 .schedule-row {
-  display: grid; gap: 6px; align-items: center;
-  grid-template-columns: 1.3fr 1fr 1fr;
-  grid-template-areas: "task dept memo" "start end tools";
-  padding: 8px; margin-bottom: 8px;
+  display: grid; gap: 8px 10px; grid-template-columns: 1fr 1fr;
+  padding: 10px 12px; margin-bottom: 8px;
   border: 1px solid var(--line); border-radius: 8px; background: #fafbfc;
 }
-.schedule-row [data-k="task"] { grid-area: task; }
-.schedule-row [data-k="dept"] { grid-area: dept; }
-.schedule-row [data-k="memo"] { grid-area: memo; }
-.schedule-row [data-k="start"] { grid-area: start; }
-.schedule-row [data-k="end"] { grid-area: end; }
-.schedule-row .row-tools { grid-area: tools; justify-content: flex-end; }
+.schedule-row .step-name { grid-column: 1 / -1; font-weight: 600; font-size: 14px; }
+.schedule-row label { font-size: 12px; }
 .schedule-row input { font-size: 13px; padding: 6px; }
-.row-tools { display: flex; gap: 2px; }
+.schedule-row input:disabled { background: #f0f2f5; color: var(--text); }
 @media (max-width: 600px) {
-  .schedule-row { grid-template-columns: 1fr 1fr; grid-template-areas: "task task" "dept memo" "start end" "tools tools"; }
   .grid, .drops { grid-template-columns: 1fr; }
+  .announce { max-width: none; }
 }
 
 /* 버튼 */

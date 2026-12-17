@@ -1,4 +1,5 @@
 import { won, shortDate, dotDate, pct } from './format.js';
+import { announceMemo } from '../logic/schedule.js';
 
 /**
  * 화면 입력값과 계산 결과로 보고서 내용을 만듭니다.
@@ -39,11 +40,12 @@ export function buildReport({ input, totals, result }) {
     headers: ['업무내용', '일정', '담당부서', '비고'],
     rows: (input.schedule ?? [])
       .filter((r) => r.task?.trim())
-      .map((r) => [
+      .map((r, i) => [
         r.task,
         r.end ? `${shortDate(r.start)} ~ ${shortDate(r.end)}` : shortDate(r.start),
         r.dept ?? '',
-        r.memo ?? '',
+        // 첫 행 비고는 항상 "합격자 발표 m/d"
+        i === 0 ? [announceMemo(input.announceDate), r.memo].filter(Boolean).join(' ') : (r.memo ?? ''),
       ]),
   };
 

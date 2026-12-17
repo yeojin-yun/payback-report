@@ -5,6 +5,7 @@ import { parseSalesHtml } from '../src/reader/parseSalesFile.js';
 import { summarizeFile, siteCount } from '../src/logic/summarize.js';
 import { estimate } from '../src/logic/estimate.js';
 import { buildReport } from '../src/report/buildReport.js';
+import { recalcSchedule, defaultScheduleRows, checkSchedule } from '../src/logic/schedule.js';
 
 // 실제 데이터 대신 구조만 같은 가짜 파일을 씁니다.
 const html = readFileSync(resolve(__dirname, 'fixtures/sample.xls'), 'utf-8');
@@ -61,6 +62,7 @@ describe('보고서 문구', () => {
         course: '관세사', year: '2026', periodStart: '2024-09-20', periodEnd: '2026-01-28',
         passRate: 16, applyRatio: 25, bookCost: 142200, refundMethodText: '교재비 제외 후 환급',
         notes: ['위 내용은 예상 수치로 실제 환급액과 다를 수 있음'],
+        announceDate: '2026-10-14',
         schedule: [
           { task: '환급 접수', start: '2026-10-14', end: '2026-10-20', dept: '고객서비스파트', memo: '' },
           { task: '환급금 지급', start: '2026-10-30', end: '', dept: '재무회계파트', memo: '협의 완료' },
@@ -74,6 +76,36 @@ describe('보고서 문구', () => {
     expect(report.sections[0].lines[1]).toBe('- 전체 매출 : 226,115,173원 (276건)');
     expect(report.sections[1].lines[1]).toBe('- 환급 대상자 : 약 8명 (평균 합격률(16%)의 25%로 산정)');
     expect(report.schedule.rows[0][1]).toBe('26/10/14 ~ 26/10/20');
+    expect(report.schedule.rows[0][3]).toBe('합격자 발표 10/14');
     expect(report.schedule.rows[1][1]).toBe('26/10/30');
+  });
+});
+
+describe('진행일정 자동 계산 (영업일)', () => {
+  const dates = (rows) => rows.map((r) => [r.start, r.end]);
+
+  it('12/18 발표: 성탄절·신정을 빼고 계산한다', () => {
+    const rows = recalcSchedule(defaultScheduleRows(), '2026-12-18');
+    expect(dates(rows)).toEqual([
+      ['2026-12-18', '2026-12-24'], // 접수 5영업일
+      ['2026-12-28', '2026-12-29'], // 25일 공휴일·주말 제외, 2영업일
+      ['2027-01-06', ''], // 심사 종료 + 5영업일 (1/1 제외)
+      ['2027-01-08', ''], // + 2영업일
+    ]);
+    expect(checkSchedule(rows, '2026-12-18')).toEqual([]);
+  });
+
+  it('10/14 발표: 과거 기안서와 같은 접수 기간', () => {
+    const rows = recalcSchedule(defaultScheduleRows(), '2026-10-14');
+    expect(dates(rows)[0]).toEqual(['2026-10-14', '2026-10-20']);
+  });
+
+  it('중간 단계 날짜를 고치면 그 뒤만 다시 계산한다', () => {
+    const rows = recalcSchedule(defaultScheduleRows(), '2026-12-18');
+    rows[1].end = '2026-12-31';
+    recalcSchedule(rows, '2026-12-18', 1);
+    expect(rows[0].end).toBe('2026-12-24');
+    expect(rows[2].start).toBe('2027-01-08'); // 12/31 + 5영업일 (1/1 제외)
+    expect(rows[3].start).toBe('2027-01-12');
   });
 });

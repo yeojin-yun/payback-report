@@ -76,9 +76,7 @@
             <label>판매 종료일<input type="date" data-field="periodEnd" /></label>
           </div>
           <label class="full">제목<input data-field="title" data-auto="title" /></label>
-          <p class="hint">비워 두면 <b>[연도] [과정명] 환급반 환급일 지정 보고서</b>로 들어갑니다. [과정명]에는 위 과정명 칸의 값이 들어가요.</p>
-          <label class="full">요청 문구<textarea rows="2" data-field="request" data-auto="request"></textarea></label>
-          <p class="hint">비워 두면 <b>[과정명] 환급반 상품운영 보고와 환급금 지급일을 아래와 같이 요청드리오니, 검토 후 재가하여 주시기 바랍니다.</b>로 들어갑니다.</p>
+          <label class="full">보고 문구<textarea rows="2" data-field="request" data-auto="request"></textarea></label>
         </div>
 
         <!-- 4. 예상 환급액 -->
@@ -104,9 +102,10 @@
         <!-- 5. 진행일정 -->
         <div class="card">
           <h2><span class="step">5</span>진행일정</h2>
-          <p class="hint">종료일이 없으면 하루 일정으로 표시됩니다. 마지막 줄은 굵게 표시됩니다.</p>
+          <label class="announce">합격자 발표일<input type="date" id="announce-date" /></label>
+          <p class="hint">발표일을 고르면 나머지 날짜가 영업일 기준(주말·공휴일 제외)으로 채워집니다. 날짜를 고치면 그 뒤 일정이 다시 계산됩니다.</p>
           <div id="schedule"></div>
-          <button type="button" class="ghost" id="add-schedule">+ 일정 추가</button>
+          <ul class="warnings" id="schedule-warnings"></ul>
           <label class="full">표 아래 문구<input data-field="footerNote" /></label>
         </div>
 

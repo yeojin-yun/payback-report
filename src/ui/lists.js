@@ -1,4 +1,6 @@
 import { state } from '../state.js';
+import { SCHEDULE_STEPS } from '../config.js';
+import { recalcSchedule, addBusinessDays, announceMemo, checkSchedule } from '../logic/schedule.js';
 
 /** ※ 안내 문구 목록 */
 export function renderNotes(onChange) {
@@ -20,39 +22,52 @@ export function renderNotes(onChange) {
   });
 }
 
-/** 진행일정 표 입력 */
+/** 진행일정 입력: 합격자 발표일을 고르면 나머지가 영업일 기준으로 채워집니다. */
+export function bindSchedule(onChange) {
+  const announce = document.getElementById('announce-date');
+  announce.value = state.input.announceDate;
+  announce.addEventListener('input', () => {
+    state.input.announceDate = announce.value;
+    recalcSchedule(state.input.schedule, announce.value);
+    renderSchedule(onChange);
+    onChange();
+  });
+  renderSchedule(onChange);
+}
+
 export function renderSchedule(onChange) {
   const box = document.getElementById('schedule');
   box.innerHTML = '';
   state.input.schedule.forEach((item, i) => {
+    const step = SCHEDULE_STEPS[i];
+    const isRange = Boolean(step?.days);
     const row = document.createElement('div');
     row.className = 'schedule-row';
     row.innerHTML = `
-      <input data-k="task" placeholder="업무내용" />
-      <input data-k="start" type="date" title="시작일" />
-      <input data-k="end" type="date" title="종료일 (없으면 비움)" />
-      <input data-k="dept" placeholder="담당부서" />
-      <input data-k="memo" placeholder="비고" />
-      <span class="row-tools">
-        <button type="button" class="icon" data-act="up" title="위로">↑</button>
-        <button type="button" class="icon" data-act="del" title="삭제">✕</button>
-      </span>`;
-    row.querySelectorAll('input').forEach((input) => {
+      <div class="step-name">${item.task}</div>
+      <label>${isRange ? '시작일' : '날짜'}<input data-k="start" type="date" /></label>
+      ${isRange ? '<label>종료일<input data-k="end" type="date" /></label>' : '<span></span>'}
+      <label>담당부서<input data-k="dept" /></label>
+      ${i === 0
+        ? `<label>비고<input data-k="memo-auto" disabled value="${announceMemo(state.input.announceDate) || '합격자 발표일을 고르면 자동'}" /></label>`
+        : '<label>비고<input data-k="memo" /></label>'}`;
+    row.querySelectorAll('input[data-k]:not([disabled])').forEach((input) => {
       input.value = item[input.dataset.k] ?? '';
-      input.addEventListener('input', () => { item[input.dataset.k] = input.value; onChange(); });
-    });
-    row.querySelector('[data-act="del"]').addEventListener('click', () => {
-      state.input.schedule.splice(i, 1);
-      renderSchedule(onChange);
-      onChange();
-    });
-    row.querySelector('[data-act="up"]').addEventListener('click', () => {
-      if (i === 0) return;
-      const list = state.input.schedule;
-      [list[i - 1], list[i]] = [list[i], list[i - 1]];
-      renderSchedule(onChange);
-      onChange();
+      input.addEventListener('change', () => {
+        item[input.dataset.k] = input.value;
+        // 날짜를 고치면 그 뒤 단계를 다시 계산
+        if (input.dataset.k === 'start' || input.dataset.k === 'end') {
+          if (input.dataset.k === 'start' && isRange && item.start) {
+            item.end = addBusinessDays(item.start, step.days - 1);
+          }
+          recalcSchedule(state.input.schedule, state.input.announceDate || item.start, i);
+          renderSchedule(onChange);
+        }
+        onChange();
+      });
     });
     box.appendChild(row);
   });
+  const warnings = checkSchedule(state.input.schedule, state.input.announceDate);
+  document.getElementById('schedule-warnings').innerHTML = warnings.map((w) => `<li>${w}</li>`).join('');
 }
