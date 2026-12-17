@@ -98,25 +98,33 @@ function onFileLoaded(kind, data) {
   render();
 }
 
-function toast(message) {
+function toast(message, { error = false } = {}) {
   const el = document.getElementById('toast');
   el.textContent = message;
+  el.classList.toggle('error', error);
   el.classList.add('show');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.classList.remove('show'), 2500);
+  // 오류는 직접 읽을 수 있게 오래 보여줍니다.
+  toast.timer = setTimeout(() => el.classList.remove('show'), error ? 15000 : 2500);
 }
 
 function bindActions() {
   document.getElementById('copy-all').addEventListener('click', async () => {
-    try { await copyReport(current); toast('본문을 복사했습니다. 전자결재에 붙여 넣으세요.'); } catch (e) { toast(e.message); }
+    try { await copyReport(current); toast('본문을 복사했습니다. 전자결재에 붙여 넣으세요.'); } catch (e) { toast(e.message, { error: true }); }
   });
   document.getElementById('copy-table').addEventListener('click', async () => {
-    try { await copySchedule(current); toast('진행일정 표를 복사했습니다.'); } catch (e) { toast(e.message); }
+    try { await copySchedule(current); toast('진행일정 표를 복사했습니다.'); } catch (e) { toast(e.message, { error: true }); }
   });
   document.getElementById('download').addEventListener('click', async () => {
     const date = state.input.writtenDate.replaceAll('-', '');
     const name = `${date}_${state.input.year}_${state.input.course}_환급반_환급일_지정_보고서.xlsx`.replace(/\s+/g, '_');
-    try { await downloadExcel(current, name); } catch (e) { toast(`엑셀을 만들지 못했습니다: ${e.message}`); }
+    try {
+      await downloadExcel(current, name);
+      toast('엑셀 파일을 내려받았습니다.');
+    } catch (e) {
+      console.error(e);
+      toast(`엑셀을 만들지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요. (${e.message})`, { error: true });
+    }
   });
   document.getElementById('add-note').addEventListener('click', () => {
     state.input.notes.push('');

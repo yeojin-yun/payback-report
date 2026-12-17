@@ -2,10 +2,13 @@
  * 보고서를 엑셀(.xlsx) 파일로 내려받습니다.
  * 양식은 결재용으로 확인한 엑셀 양식(A~D열, 진행일정 표 테두리)과 같습니다.
  */
+import ExcelJS from 'exceljs';
+
+// 엑셀 라이브러리는 페이지를 열 때 함께 불러옵니다.
+// (버튼을 누를 때 불러오면, 페이지를 열어 둔 사이에 새 버전이 배포됐을 때 파일을 찾지 못해 실패합니다)
 const FONT = '맑은 고딕';
 
 export async function downloadExcel(report, fileName) {
-  const { default: ExcelJS } = await import('exceljs'); // 버튼을 누를 때만 불러옵니다.
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('보고서', {
     views: [{ showGridLines: false }],
