@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%231f5fbf%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2254%22 text-anchor=%22middle%22 fill=%22white%22%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+    <title>환급일 지정 보고서 만들기</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>환급일 지정 보고서 만들기</h1>
+      <p class="sub">판매 파일은 이 브라우저 안에서만 읽고, 어디에도 전송되지 않습니다.</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel" id="form-panel">
+        <!-- 1. 파일 -->
+        <div class="card">
+          <h2><span class="step">1</span>판매 파일 올리기</h2>
+          <p class="hint">관리자 사이트에서 같은 기간으로 내려받은 파일 두 개를 올려 주세요.</p>
+          <div class="drops">
+            <label class="drop" data-drop="total">
+              <input type="file" accept=".xls,.html,.htm" data-file="total" hidden />
+              <strong>전체 판매 파일</strong>
+              <span class="drop-status" data-status="total">파일을 끌어다 놓거나 눌러서 선택</span>
+            </label>
+            <label class="drop" data-drop="refund">
+              <input type="file" accept=".xls,.html,.htm" data-file="refund" hidden />
+              <strong>"환급" 검색 파일</strong>
+              <span class="drop-status" data-status="refund">파일을 끌어다 놓거나 눌러서 선택</span>
+            </label>
+          </div>
+          <ul class="warnings" id="warnings"></ul>
+        </div>
+
+        <!-- 2. 매출과 건수 -->
+        <div class="card">
+          <h2><span class="step">2</span>매출과 건수 확인</h2>
+          <p class="hint">건수 = 결제 건수 − 환불 건수 − 기간외 환불 건수 (사이트 방식). 기간외 환불 건수는 사이트에서 보고 입력하세요.</p>
+          <div class="table-wrap">
+            <table class="counts">
+              <thead>
+                <tr><th></th><th>전체</th><th>환급반</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>총매출금액(원)</th><td data-out="total.sales">-</td><td data-out="refund.sales">-</td></tr>
+                <tr><th>결제 건수</th><td data-out="total.paidCount">-</td><td data-out="refund.paidCount">-</td></tr>
+                <tr><th>환불 건수</th><td data-out="total.refundCount">-</td><td data-out="refund.refundCount">-</td></tr>
+                <tr>
+                  <th>기간외 환불 건수</th>
+                  <td><input type="number" min="0" data-field="outOfPeriodTotal" placeholder="0" /></td>
+                  <td><input type="number" min="0" data-field="outOfPeriodRefund" placeholder="0" /></td>
+                </tr>
+                <tr class="emph"><th>자동 계산 건수</th><td data-out="total.count">-</td><td data-out="refund.count">-</td></tr>
+                <tr>
+                  <th>보고서에 쓸 건수<small>사이트와 다를 때만 입력</small></th>
+                  <td><input type="number" min="0" data-field="totalCountOverride" placeholder="자동" /></td>
+                  <td><input type="number" min="0" data-field="refundCountOverride" placeholder="자동" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. 기본 정보 -->
+        <div class="card">
+          <h2><span class="step">3</span>기본 정보</h2>
+          <div class="grid">
+            <label>담당부서<input data-field="department" /></label>
+            <label>작성자<input data-field="author" /></label>
+            <label>작성일자<input type="date" data-field="writtenDate" /></label>
+            <label>연도<input data-field="year" /></label>
+            <label>과정명<input data-field="course" placeholder="파일에서 자동" /></label>
+            <span></span>
+            <label>판매 시작일<input type="date" data-field="periodStart" /></label>
+            <label>판매 종료일<input type="date" data-field="periodEnd" /></label>
+          </div>
+          <label class="full">제목<input data-field="title" data-auto="title" /></label>
+          <label class="full">요청 문구<textarea rows="2" data-field="request" data-auto="request"></textarea></label>
+          <p class="hint">제목과 요청 문구는 비워 두면 자동 문구가 들어갑니다.</p>
+        </div>
+
+        <!-- 4. 예상 환급액 -->
+        <div class="card">
+          <h2><span class="step">4</span>예상 환급액</h2>
+          <div class="grid">
+            <label>합격률(%)<input type="number" step="0.1" data-field="passRate" /></label>
+            <label>반영 비율(%)<input type="number" step="1" data-field="applyRatio" /></label>
+            <label>1인 교재비(원)<input type="number" step="1" data-field="bookCost" /></label>
+            <label>환급 대상자(명)<input type="number" min="0" data-field="targetOverride" data-auto="target" /></label>
+          </div>
+          <p class="hint">환급 대상자 = 환급반 건수 × 합격률 × 반영 비율 (소수점 버림). 합격률을 그대로 쓰면 반영 비율 100.</p>
+          <label class="full">산정 근거 문구<input data-field="basisText" data-auto="basis" /></label>
+          <label class="full">환급 방식 문구<input data-field="refundMethodText" /></label>
+          <div class="list-head">
+            <span>※ 안내 문구</span>
+            <button type="button" class="ghost" id="add-note">+ 추가</button>
+          </div>
+          <div id="notes"></div>
+        </div>
+
+        <!-- 5. 진행일정 -->
+        <div class="card">
+          <h2><span class="step">5</span>진행일정</h2>
+          <p class="hint">종료일이 없으면 하루 일정으로 표시됩니다. 마지막 줄은 굵게 표시됩니다.</p>
+          <div id="schedule"></div>
+          <button type="button" class="ghost" id="add-schedule">+ 일정 추가</button>
+          <label class="full">표 아래 문구<input data-field="footerNote" /></label>
+        </div>
+
+        <p class="reset"><button type="button" class="link" id="reset">저장된 입력값 초기화</button></p>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="actions">
+          <button type="button" id="copy-all">본문 전체 복사</button>
+          <button type="button" id="copy-table" class="secondary">일정 표만 복사</button>
+          <button type="button" id="download" class="secondary">엑셀 다운로드</button>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <div class="paper" id="preview"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
